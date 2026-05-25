@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PhytoScan AI: Instant plant disease detection and remedies using deep learning. Scan leaves to diagnose and protect your crops.">
+    <title>PhytoScan AI - Plant Disease Diagnosis</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="background-decor blur-circle-1"></div>
+    <div class="background-decor blur-circle-2"></div>
+    <div class="background-decor blur-circle-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa-solid fa-leaf leaf-glow"></i>
+                <h1>PhytoScan <span>AI</span></h1>
+            </div>
+            <p class="subtitle">Deep Learning Plant Disease Diagnosis & Treatment Engine</p>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-main">
+            <!-- Left Side: Upload & Samples -->
+            <section class="control-panel">
+                <!-- Upload Card -->
+                <div class="glass-card upload-card">
+                    <h2 class="card-title"><i class="fa-solid fa-cloud-arrow-up"></i> Scan New Leaf</h2>
+                    <p class="card-subtitle">Upload a photo of a plant leaf to begin diagnostics.</p>
+                    
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="file-input" accept="image/*" class="file-input-hidden">
+                        <div class="upload-zone-content">
+                            <i class="fa-solid fa-camera upload-icon"></i>
+                            <p class="upload-text-main">Drag & Drop leaf photo here</p>
+                            <p class="upload-text-or">or</p>
+                            <button type="button" id="browse-btn" class="btn btn-primary">Browse Files</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sample Gallery Card -->
+                <div class="glass-card sample-card">
+                    <h2 class="card-title"><i class="fa-solid fa-images"></i> Quick Test Gallery</h2>
+                    <p class="card-subtitle">Click on a sample test leaf to run diagnostics instantly.</p>
+                    <div class="sample-grid" id="sample-gallery">
+                        <!-- Populated dynamically by JS -->
+                        <div class="gallery-placeholder">
+                            <i class="fa-solid fa-circle-notch fa-spin"></i> Loading samples...
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Side: Diagnostics View -->
+            <section class="results-panel">
+                <div class="glass-card results-card" id="results-card">
+                    <!-- Default Awaiting State -->
+                    <div id="awaiting-state" class="state-container">
+                        <div class="awaiting-icon-container">
+                            <i class="fa-solid fa-circle-nodes pulse-icon"></i>
+                        </div>
+                        <h2>Awaiting Diagnostics Scan</h2>
+                        <p>Upload a custom leaf photo or select a gallery sample from the left panel to scan for diseases.</p>
+                    </div>
+
+                    <!-- Loader State -->
+                    <div id="prediction-loader" class="state-container hidden">
+                        <div class="loader-spinner">
+                            <i class="fa-solid fa-circle-notch fa-spin"></i>
+                        </div>
+                        <h2>Analyzing Leaf Patches...</h2>
+                        <p>Running MobileNetV3 CNN inference on GPU...</p>
+                    </div>
+
+                    <!-- Results Content State -->
+                    <div id="prediction-result" class="state-container hidden">
+                        <div class="result-header">
+                            <h2 class="result-title"><i class="fa-solid fa-square-poll-horizontal"></i> Diagnostic Report</h2>
+                            <button id="reset-btn" class="btn btn-secondary btn-sm"><i class="fa-solid fa-rotate-left"></i> Scan Another</button>
+                        </div>
+
+                        <div class="result-split">
+                            <!-- Image Preview & Confidence -->
+                            <div class="result-visual">
+                                <div class="image-preview-container">
+                                    <img id="preview-img" src="" alt="Scanned plant leaf">
+                                </div>
+                                <div class="confidence-container">
+                                    <div class="confidence-label">
+                                        <span>Scan Confidence</span>
+                                        <span id="confidence-percentage">0%</span>
+                                    </div>
+                                    <div class="confidence-bar-bg">
+                                        <div id="confidence-bar-fill" class="confidence-bar-fill" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Diagnosis Details -->
+                            <div class="result-info">
+                                <div class="info-group">
+                                    <span class="info-label">Target Plant</span>
+                                    <div id="result-plant" class="info-value">Apple</div>
+                                </div>
+
+                                <div class="info-row">
+                                    <div class="info-group">
+                                        <span class="info-label">Health Status</span>
+                                        <div id="result-status" class="status-badge">Healthy</div>
+                                    </div>
+                                    <div class="info-group">
+                                        <span class="info-label">Accuracy Rank</span>
+                                        <div class="info-value">Excellent</div>
+                                    </div>
+                                </div>
+
+                                <div class="info-group highlight-group">
+                                    <span class="info-label">Identified Condition</span>
+                                    <div id="result-condition" class="info-value-large">Apple Scab</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description & Remedies -->
+                        <div class="result-medical-sheet">
+                            <div class="sheet-section">
+                                <h3><i class="fa-solid fa-circle-info"></i> Condition Description</h3>
+                                <p id="result-description">Description of disease goes here...</p>
+                            </div>
+                            <div class="sheet-section">
+                                <h3><i class="fa-solid fa-kit-medical"></i> Recommended Actions & Remedies</h3>
+                                <ul id="result-remedies" class="remedies-list">
+                                    <!-- Populated dynamically by JS -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 PhytoScan AI. All rights reserved. Powered by PyTorch & MobileNetV3.</p>
+        </footer>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
